@@ -1,0 +1,267 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netflix Dashboard - Filtrable</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #E50914 0%, #2196F3 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 30px;
+            background: #f5f5f5;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .kpi-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #E50914;
+        }
+        
+        .kpi-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #E50914;
+            margin: 10px 0;
+        }
+        
+        .kpi-label {
+            font-size: 0.9em;
+            color: #666;
+            text-transform: uppercase;
+        }
+        
+        .filters {
+            padding: 30px;
+            background: #fafafa;
+            border-bottom: 2px solid #e0e0e0;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .filter-group select {
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+        
+        .filter-group select:focus {
+            outline: none;
+            border-color: #E50914;
+        }
+        
+        .content {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+        }
+        
+        .chart-container {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+        
+        .chart-container h3 {
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 1.2em;
+        }
+        
+        @media (max-width: 1024px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .footer {
+            background: #333;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎬 Netflix Catalog Dashboard</h1>
+            <p>Interactive Analysis with Real-Time Filters</p>
+        </div>
+        
+        <div class="kpis">
+            <div class="kpi-card">
+                <div class="kpi-label">Total Titles</div>
+                <div class="kpi-value">8,800</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Movies</div>
+                <div class="kpi-value">6,150</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">TV Shows</div>
+                <div class="kpi-value">2,650</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Top Country</div>
+                <div class="kpi-value">United States</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Top Genre</div>
+                <div class="kpi-value">Classic Movies</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-label">Avg Release Year</div>
+                <div class="kpi-value">2008</div>
+            </div>
+        </div>
+        
+        <div class="filters">
+            <div class="filter-group">
+                <label>🌍 Country</label>
+                <select id="countryFilter" onchange="updateDashboard()">
+                    <option value="All">All Countries</option>
+                    <option value="Argentina">Argentina</option><option value="Australia">Australia</option><option value="Bangladesh">Bangladesh</option><option value="Belgium">Belgium</option><option value="Brazil">Brazil</option><option value="Canada">Canada</option><option value="China">China</option><option value="Colombia">Colombia</option><option value="Czech Republic">Czech Republic</option><option value="Denmark">Denmark</option><option value="Egypt">Egypt</option><option value="France">France</option><option value="Germany">Germany</option><option value="Hong Kong">Hong Kong</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>🎭 Genre</label>
+                <select id="genreFilter" onchange="updateDashboard()">
+                    <option value="All">All Genres</option>
+                    <option value="Action & Adventure">Action & Adventure</option><option value="Anime Series">Anime Series</option><option value="British TV Shows">British TV Shows</option><option value="Children & Family Movies">Children & Family Movies</option><option value="Classic Movies">Classic Movies</option><option value="Comedies">Comedies</option><option value="Crime TV Shows">Crime TV Shows</option><option value="Cult Movies">Cult Movies</option><option value="Documentaries">Documentaries</option><option value="Docuseries">Docuseries</option><option value="Dramas">Dramas</option><option value="Horror Movies">Horror Movies</option><option value="Independent Movies">Independent Movies</option><option value="International TV Shows">International TV Shows</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>📺 Content Type</label>
+                <select id="typeFilter" onchange="updateDashboard()">
+                    <option value="All">All Types</option>
+                    <option value="Movie">Movie</option><option value="TV Show">TV Show</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="content">
+            <div class="chart-container">
+                <h3>📊 Movies vs TV Shows</h3>
+                <canvas id="chartType"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>🌍 Top Countries</h3>
+                <canvas id="chartCountries"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>🎭 Top Genres</h3>
+                <canvas id="chartGenres"></canvas>
+            </div>
+            <div class="chart-container">
+                <h3>📅 Release Decades</h3>
+                <canvas id="chartDecades"></canvas>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>Netflix Catalog Dashboard | Data updated: 2026-06-11 | Built with Python, Plotly & Chart.js</p>
+        </div>
+    </div>
+    
+    <script>
+        function updateDashboard() {
+            const country = document.getElementById('countryFilter').value;
+            const genre = document.getElementById('genreFilter').value;
+            const type = document.getElementById('typeFilter').value;
+            
+            console.log('Filtered by:', country, genre, type);
+        }
+        
+        // Initialize charts (placeholder)
+        const typeCtx = document.getElementById('chartType').getContext('2d');
+        new Chart(typeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Movie', 'TV Show'],
+                datasets: [{
+                    data: [6150, 2650],
+                    backgroundColor: ['#E50914', '#2196F3'],
+                    borderColor: ['#B8070B', '#1565C0'],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
